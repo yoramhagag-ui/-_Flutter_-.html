@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>קורס Flutter + Firebase - מערכת למידה אינטראקטיבית</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        .sidebar {
+            width: 320px;
+            background: white;
+            border-left: 1px solid #e5e7eb;
+            overflow-y: auto;
+            transition: all 0.3s;
+        }
+        
+        .sidebar.hidden {
+            width: 0;
+            overflow: hidden;
+        }
+        
+        .sidebar-content {
+            padding: 24px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+        
+        .progress-section {
+            margin-bottom: 24px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #2563eb;
+            transition: width 0.3s;
+        }
+        
+        .course-section {
+            margin-bottom: 24px;
+            border-right: 4px solid #2563eb;
+            padding-right: 12px;
+        }
+        
+        .section-title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .section-meta {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+        
+        .lesson-button {
+            width: 100%;
+            text-align: right;
+            padding: 8px 12px;
+            margin-bottom: 4px;
+            background: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .lesson-button:hover {
+            background: #f3f4f6;
+        }
+        
+        .lesson-button.active {
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+        
+        .lesson-button .check {
+            color: #10b981;
+        }
+        
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .content-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+        
+        .toggle-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+        
+        .toggle-btn:hover {
+            background: #1d4ed8;
+        }
+        
+        .lesson-header {
+            margin-bottom: 40px;
+        }
+        
+        .lesson-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+        
+        .completed-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #d1fae5;
+            color: #065f46;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .section-box {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .section-box.intro {
+            background: #eff6ff;
+            border-right: 4px solid #2563eb;
+        }
+        
+        .section-box.note {
+            background: #ecfeff;
+            border-right: 4px solid #06b6d4;
+        }
+        
+        .section-box.example {
+            background: #f0fdf4;
+            border-right: 4px solid #10b981;
+        }
+        
+        .section-box.quiz {
+            background: #fff7ed;
+            border-right: 4px solid #f59e0b;
+        }
+        
+        .section-box h3 {
+            color: #1e40af;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .section-box h4 {
+            color: #1e3a8a;
+            font-size: 16px;
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+        
+        .section-box p {
+            line-height: 1.8;
+            color: #374151;
+            margin-bottom: 16px;
+        }
+        
+        .section-box ul {
+            margin-right: 24px;
+            margin-bottom: 16px;
+        }
+        
+        .section-box li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+        
+        .code-block {
+            background: #1f2937;
+            color: #10b981;
+            padding: 20px;
+            border-radius: 8px;
+            direction: ltr;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+        
+        .code-explanation {
+            font-size: 14px;
+            color: #6b7280;
+            font-style: italic;
+            margin-top: 8px;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 16px 0;
+        }
+        
+        .comparison-item {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .comparison-item h4 {
+            margin-top: 0;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        
+        .quiz-option {
+            width: 100%;
+            text-align: right;
+            padding: 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quiz-option:hover {
+            border-color: #f59e0b;
+        }
+        
+        .quiz-option.correct {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+        
+        .quiz-option.incorrect {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+        
+        .quiz-feedback {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        
+        .quiz-feedback.correct {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .quiz-feedback.incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .homework-box {
+            background: #fef3c7;
+            border-right: 4px solid #f59e0b;
+            padding: 24px;
+            border-radius: 12px;
+            margin-top: 32px;
+        }
+        
+        .homework-box h3 {
+            color: #92400e;
+            margin-bottom: 16px;
+        }
+        
+        .homework-box ol {
+            margin-right: 24px;
+        }
+        
+        .homework-box li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 2px solid #e5e7eb;
+        }
+        
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .nav-btn.primary {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .nav-btn.primary:hover {
+            background: #1d4ed8;
+        }
+        
+        .nav-btn.success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .nav-btn.success:hover {
+            background: #059669;
+        }
+        
+        .nav-btn.secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .nav-btn.secondary:hover {
+            background: #4b5563;
+        }
+        
+        .nav-btn:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-content">
+                <div class="logo">קורס Flutter + Firebase</div>
+                <div class="subtitle">מערכת למידה אינטראקטיבית</div>
+                
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <span>התקדמות</span>
+                        <span id="progress-text">0/25</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+                
+                <div id="course-menu"></div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="content-wrapper">
+                <button class="toggle-btn" onclick="toggleSidebar()">
+                    <span id="toggle-text">← הסתר תפריט</span>
+                </button>
+                
+                <div class="lesson-header">
+                    <h1 class="lesson-title" id="lesson-title"></h1>
+                    <div id="completed-badge"></div>
+                </div>
+                
+                <div id="lesson-content"></div>
+                
+                <div class="navigation">
+                    <button class="nav-btn primary" id="next-btn" onclick="nextLesson()">שיעור הבא ←</button>
+                    <button class="nav-btn success" onclick="markComplete()">✓ סמן כהושלם</button>
+                    <button class="nav-btn secondary" id="prev-btn" onclick="prevLesson()">→ שיעור קודם</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentLesson = 1;
+        let completedLessons = [];
+        let sidebarVisible = true;
+        let quizAnswers = {};
+
+        // Course structure
+        const courseStructure = [
+            {
+                id: 0,
+                title: "חלק 0: יסודות המחשוב ותכנות",
+                theory: 90,
+                practice: 10,
+                lessons: [
+                    { id: 1, title: "מה זה אפליקציה ואיך היא עובדת?" },
+                    { id: 2, title: "מושגי יסוד בתכנות - משתנים, פונקציות ותנאים" },
+                    { id: 3, title: "מבוא לשפת Dart - השפה שמאחורי Flutter" },
+                    { id: 4, title: "מכינים את סביבת העבודה - התקנה והגדרות" }
+                ]
+            },
+            {
+                id: 1,
+                title: "חלק א: יסודות Flutter",
+                theory: 85,
+                practice: 15,
+                lessons: [
+                    { id: 5, title: "מה זה Flutter ולמה הוא שונה?" },
+                    { id: 6, title: "ארכיטקטורת Flutter - איך הכל עובד מאחורי הקלעים" },
+                    { id: 7, title: "הבנת Widgets - אבני הבניין של האפליקציה" },
+                    { id: 8, title: "סוגי Widgets - Stateless vs Stateful" },
+                    { id: 9, title: "מערכת ה-Layout - איך Flutter מציב אלמנטים" },
+                    { id: 10, title: "Material Design ו-Cupertino - עקרונות עיצוב" }
+                ]
+            },
+            {
+                id: 2,
+                title: "חלק ב: Firebase והענן",
+                theory: 70,
+                practice: 30,
+                lessons: [
+                    { id: 11, title: "מה זה שרת ומה זה ענן? מושגים בסיסיים" },
+                    { id: 12, title: "Firebase - המבנה והשירותים" },
+                    { id: 13, title: "Firestore Database - מסד נתונים בענן" },
+                    { id: 14, title: "Firebase Authentication - מערכות הזדהות" },
+                    { id: 15, title: "Firebase Storage - אחסון קבצים" }
+                ]
+            },
+            {
+                id: 3,
+                title: "חלק ג: שילוב Flutter ו-Firebase",
+                theory: 60,
+                practice: 40,
+                lessons: [
+                    { id: 16, title: "חיבור Flutter ל-Firebase - הגדרות ותצורה" },
+                    { id: 17, title: "קריאה וכתיבה ל-Firestore מתוך Flutter" },
+                    { id: 18, title: "ניהול משתמשים והרשאות" }
+                ]
+            },
+            {
+                id: 4,
+                title: "חלק ד: בניית אפליקציה מלאה",
+                theory: 50,
+                practice: 50,
+                lessons: [
+                    { id: 19, title: "תכנון אפליקציה - מהרעיון למבנה" },
+                    { id: 20, title: "State Management - ניהול מצב באפליקציה" },
+                    { id: 21, title: "ארכיטקטורת אפליקציה נכונה" },
+                    { id: 22, title: "אינטגרציה מלאה של כל הרכיבים" },
+                    { id: 23, title: "בדיקות ואבטחת איכות" },
+                    { id: 24, title: "אופטימיזציה וביצועים" },
+                    { id: 25, title: "הכנה לפרסום - דרישות ותהליכים" }
+                ]
+            }
+        ];
+
+        // Lesson content (lessons 1-2 detailed, rest placeholder)
+        const lessonContent = {
+            1: {
+                sections: [
+                    {
+                        type: 'intro',
+                        title: 'מה נלמד היום?',
+                        items: [
+                            'מהי אפליקציה ומדוע אנחנו משתמשים בהן כל יום',
+                            'ההבדל בין אפליקציה לבין אתר אינטרנט',
+                            'מהן מערכות ההפעלה אנדרואיד ו-iOS',
+                            'כיצד אפליקציה מתקשרת עם החומרה של הטלפון'
+                        ]
+                    },
+                    {
+                        type: 'theory',
+                        title: 'מהי אפליקציה? הגדרה בסיסית',
+                        content: 'אפליקציה, או בשמה המלא Application (יישום), היא תוכנת מחשב שנועדה לבצע משימה או מערכת משימות ספציפיות עבור המשתמש.\n\nבניגוד לתוכנות מערכת שמנהלות את המחשב עצמו, אפליקציה נועדה לשרת את המשתמש ישירות.\n\nנחשוב על זה כך: המחשב הוא כמו מטבח מאובזר. מערכת ההפעלה היא התשתית הבסיסית. האפליקציות הן הכלים והמתכונים שאנחנו משתמשים בהם.'
+                    },
+                    {
+                        type: 'note',
+                        content: 'אפליקציה היא תוכנה ספציפית שפותרת בעיה מסוימת או מספקת שירות מסוים למשתמש. היא לא מנהלת את המחשב - היא משתמשת בו כדי לבצע משימות.'
+                    },
+                    {
+                        type: 'comparison',
+                        items: [
+                            { title: 'אתר אינטרנט', desc: 'נפתח בדפדפן. נגיש מכל מכשיר. לא צריך להתקין. תלוי בחיבור לאינטרנט.' },
+                            { title: 'אפליקציה', desc: 'מותקנת על המכשיר. עובדת ישירות עם החומרה. יכולה לעבוד ללא אינטרנט. מהירה וחלקה יותר.' }
+                        ]
+                    },
+                    {
+                        type: 'example',
+                        title: 'דוגמה: WhatsApp Web לעומת האפליקציה',
+                        items: [
+                            'האפליקציה יכולה לשלוח התראות גם כשהיא סגורה',
+                            'האפליקציה יכולה לגשת למצלמה ישירות',
+                            'האפליקציה שומרת הודעות בטלפון',
+                            'האפליקציה זורמת חלק יותר'
+                        ]
+                    },
+                    {
+                        type: 'code',
+                        title: 'דוגמת קוד פשוטה',
+                        code: "// זו הודעה למתכנת - המחשב מתעלם ממנה\nText('שלום עולם!')",
+                        explanation: 'זהו! שורה אחת שמציגה את המילים "שלום עולם!" על המסך.'
+                    },
+                    {
+                        type: 'quiz',
+                        question: 'מה ההבדל העיקרי בין אפליקציה לאתר?',
+                        options: [
+                            'אפליקציה מותקנת על המכשיר ועובדת ישירות עם החומרה',
+                            'אתר יותר מהיר מאפליקציה',
+                            'אין הבדל ממשי',
+                            'אפליקציה עובדת רק עם אינטרנט'
+                        ],
+                        correct: 0
+                    }
+                ],
+                homework: [
+                    'פתח שלוש אפליקציות שאתה משתמש בהן ביום יום וזהה את הרכיבים השונים',
+                    'חשוב על אפליקציה שהיית רוצה לבנות וכתוב מה היא תעשה',
+                    'השלם: "ההבדל בין אפליקציה לאתר הוא ש..."'
+                ]
+            },
+            2: {
+                sections: [
+                    {
+                        type: 'intro',
+                        title: 'מה נלמד היום?',
+                        items: [
+                            'מהו משתנה ואיך משתמשים בו לשמירת מידע',
+                            'מהי פונקציה ולמה היא כמו מתכון לבישול',
+                            'מהו תנאי וכיצד המחשב מקבל החלטות'
+                        ]
+                    },
+                    {
+                        type: 'theory',
+                        title: 'משתנים - מאחסנים מידע',
+                        content: 'משתנה (Variable) הוא כמו קופסה עם שם ששומרת מידע.\n\nדמיינו קופסה עם מדבקה "מספר הטלפון של דני" ובתוכה פתק עם המספר 054-1234567. זו בדיוק משתנה!'
+                    },
+                    {
+                        type: 'theory',
+                        title: 'סוגי משתנים',
+                        content: 'int - מספר שלם (5, 42, -10)\ndouble - מספר עשרוני (3.14, 98.6)\nString - טקסט ("שלום", "דני כהן")\nbool - אמת/שקר (true או false)'
+                    },
+                    {
+                        type: 'code',
+                        title: 'דוגמאות משתנים',
+                        code: "int age = 25;\nString name = 'דני';\nbool isLoggedIn = true;\ndouble temperature = 36.6;",
+                        explanation: 'כל שורה יוצרת משתנה עם שם, סוג וערך.'
+                    },
+                    {
+                        type: 'theory',
+                        title: 'פונקציות - מבצעות פעולות',
+                        content: 'פונקציה (Function) היא כמו מתכון בישול. יש לה שם, חומרים (פרמטרים), הוראות (קוד), ותוצר סופי (ערך מוחזר).'
+                    },
+                    {
+                        type: 'code',
+                        title: 'דוגמת פונקציה',
+                        code: "String sayHello(String name) {\n  return 'שלום ' + name;\n}\n\n// שימוש\nString greeting = sayHello('דני');\n// התוצאה: 'שלום דני'",
+                        explanation: 'הפונקציה מקבלת שם ומחזירה ברכה.'
+                    },
+                    {
+                        type: 'theory',
+                        title: 'תנאים - מקבלים החלטות',
+                        content: 'תנאי (Condition) הוא משפט "אם-אז": "אם יורד גשם, קח מטריה. אחרת, לך בלי."'
+                    },
+                    {
+                        type: 'code',
+                        title: 'דוגמת תנאי',
+                        code: "int age = 20;\n\nif (age >= 18) {\n  print('מבוגר');\n} else {\n  print('קטין');\n}",
+                        explanation: 'אם הגיל 18 ומעלה, הדפס "מבוגר". אחרת, הדפס "קטין".'
+                    },
+                    {
+                        type: 'quiz',
+                        question: 'איזה סוג משתנה מתאים לשמירת שם משתמש?',
+                        options: ['int', 'String', 'bool', 'double'],
+                        correct: 1
+                    }
+                ],
+                homework: [
+                    'פתח אפליקציית מזג אוויר וזהה: אילו משתנים היא צריכה?',
+                    'חשוב על 3 פונקציות שאפליקציית הודעות צריכה',
+                    'כתוב 3 תנאים מהחיים בפורמט "אם... אז... אחרת..."'
+                ]
+            }
+        };
+
+        // Add placeholder content for lessons 3-25
+        for (let i = 3; i <= 25; i++) {
+            lessonContent[i] = {
+                sections: [
+                    {
+                        type: 'intro',
+                        title: `שיעור ${i}`,
+                        items: ['תוכן השיעור יתווסף בקרוב']
+                    },
+                    {
+                        type: 'theory',
+                        title: 'תיאור כללי',
+                        content: `זהו שיעור ${i} בקורס. התוכן המפורט יהיה זמין בקרוב.`
+                    }
+                ],
+                homework: ['תרגילים יתווספו בקרוב']
+            };
+        }
+
+        // Initialize
+        function init() {
+            loadProgress();
+            renderMenu();
+            loadLesson(currentLesson);
+        }
+
+        // Load progress from localStorage
+        function loadProgress() {
+            const saved = localStorage.getItem('flutterCourseProgress');
+            if (saved) {
+                completedLessons = JSON.parse(saved);
+            }
+        }
+
+        // Save progress
+        function saveProgress() {
+            localStorage.setItem('flutterCourseProgress', JSON.stringify(completedLessons));
+            updateProgress();
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const percent = (completedLessons.length / 25) * 100;
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('progress-text').textContent = completedLessons.length + '/25';
+        }
+
+        // Render course menu
+        function renderMenu() {
+            const menu = document.getElementById('course-menu');
+            menu.innerHTML = '';
+
+            courseStructure.forEach(section => {
+                const sectionDiv = document.createElement('div');
+                sectionDiv.className = 'course-section';
+                
+                sectionDiv.innerHTML = `
+                    <div class="section-title">${section.title}</div>
+                    <div class="section-meta">תיאוריה ${section.theory}% | פרקטיקה ${section.practice}%</div>
+                `;
+
+                section.lessons.forEach(lesson => {
+                    const btn = document.createElement('button');
+                    btn.className = 'lesson-button' + (currentLesson === lesson.id ? ' active' : '');
+                    btn.onclick = () => loadLesson(lesson.id);
+                    
+                    const check = completedLessons.includes(lesson.id) ? '<span class="check">✓</span>' : '';
+                    btn.innerHTML = `
+                        <span>${lesson.id}. ${lesson.title}</span>
+                        ${check}
+                    `;
+                    
+                    sectionDiv.appendChild(btn);
+                });
+
+                menu.appendChild(sectionDiv);
+            });
+
+            updateProgress();
+        }
+
+        // Load lesson
+        function loadLesson(lessonId) {
+            currentLesson = lessonId;
+            quizAnswers = {};
+            
+            // Update title
+            const lessonTitle = getLessonTitle(lessonId);
+            document.getElementById('lesson-title').textContent = `שיעור ${lessonId}: ${lessonTitle}`;
+            
+            // Show completed badge
+            const badge = document.getElementById('completed-badge');
+            if (completedLessons.includes(lessonId)) {
+                badge.innerHTML = '<div class="completed-badge"><span>✓</span><span>השיעור הושלם</span></div>';
+            } else {
+                badge.innerHTML = '';
+            }
+            
+            // Render content
+            const content = document.getElementById('lesson-content');
+            content.innerHTML = '';
+            
+            const lesson = lessonContent[lessonId];
+            if (lesson) {
+                lesson.sections.forEach((section, idx) => {
+                    content.appendChild(renderSection(section, idx));
+                });
+                
+                if (lesson.homework) {
+                    content.appendChild(renderHomework(lesson.homework));
+                }
+            }
+            
+            // Update buttons
+            document.getElementById('prev-btn').disabled = lessonId === 1;
+            document.getElementById('next-btn').disabled = lessonId === 25;
+            
+            // Update menu
+            renderMenu();
+            
+            // Scroll to top
+            document.querySelector('.main-content').scrollTop = 0;
+        }
+
+        // Get lesson title
+        function getLessonTitle(lessonId) {
+            for (const section of courseStructure) {
+                const lesson = section.lessons.find(l => l.id === lessonId);
+                if (lesson) return lesson.title;
+            }
+            return '';
+        }
+
+        // Render section
+        function renderSection(section, idx) {
+            const div = document.createElement('div');
+            
+            switch (section.type) {
+                case 'intro':
+                    div.className = 'section-box intro';
+                    div.innerHTML = `
+                        <h3>${section.title}</h3>
+                        <ul>
+                            ${section.items.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    `;
+                    break;
+                    
+                case 'theory':
+                    div.className = 'section-box';
+                    div.innerHTML = `
+                        <h3>${section.title}</h3>
+                        ${section.content.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('')}
+                    `;
+                    break;
+                    
+                case 'note':
+                    div.className = 'section-box note';
+                    div.innerHTML = `
+                        <div style="display: flex; gap: 12px;">
+                            <span style="font-size: 24px;">💡</span>
+                            <div>
+                                <strong style="display: block; margin-bottom: 8px;">נקודה חשובה:</strong>
+                                <p style="margin: 0;">${section.content}</p>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'comparison':
+                    div.className = 'section-box';
+                    div.innerHTML = `
+                        <div class="comparison-grid">
+                            ${section.items.map(item => `
+                                <div class="comparison-item">
+                                    <h4>${item.title}</h4>
+                                    <p>${item.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+                    
+                case 'example':
+                    div.className = 'section-box example';
+                    div.innerHTML = `
+                        <h4>${section.title}</h4>
+                        <ul>
+                            ${section.items.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    `;
+                    break;
+                    
+                case 'code':
+                    div.className = 'section-box';
+                    div.innerHTML = `
+                        <h4>${section.title}</h4>
+                        <div class="code-block">${section.code}</div>
+                        ${section.explanation ? `<div class="code-explanation">${section.explanation}</div>` : ''}
+                    `;
+                    break;
+                    
+                case 'quiz':
+                    div.className = 'section-box quiz';
+                    const quizId = 'quiz-' + idx;
+                    div.innerHTML = `
+                        <h4>🎯 שאלת בוחן</h4>
+                        <p style="font-weight: 600; margin-bottom: 16px;">${section.question}</p>
+                        <div class="quiz-options" id="${quizId}">
+                            ${section.options.map((opt, i) => `
+                                <button class="quiz-option" onclick="checkAnswer(${idx}, ${i}, ${section.correct})">${opt}</button>
+                            `).join('')}
+                        </div>
+                        <div id="${quizId}-feedback"></div>
+                    `;
+                    break;
+            }
+            
+            return div;
+        }
+
+        // Check quiz answer
+        function checkAnswer(quizIdx, selected, correct) {
+            const quizId = 'quiz-' + quizIdx;
+            const options = document.querySelectorAll(`#${quizId} .quiz-option`);
+            const feedback = document.getElementById(quizId + '-feedback');
+            
+            options.forEach((opt, i) => {
+                opt.classList.remove('correct', 'incorrect');
+                if (i === selected) {
+                    opt.classList.add(i === correct ? 'correct' : 'incorrect');
+                }
+                opt.disabled = true;
+            });
+            
+            feedback.className = 'quiz-feedback ' + (selected === correct ? 'correct' : 'incorrect');
+            feedback.textContent = selected === correct ? '✓ מצוין! תשובה נכונה!' : '✗ לא נכון. נסה שוב!';
+            
+            if (selected !== correct) {
+                setTimeout(() => {
+                    options.forEach(opt => {
+                        opt.classList.remove('incorrect');
+                        opt.disabled = false;
+                    });
+                    feedback.textContent = '';
+                }, 2000);
+            }
+        }
+
+        // Render homework
+        function renderHomework(homework) {
+            const div = document.createElement('div');
+            div.className = 'homework-box';
+            div.innerHTML = `
+                <h3>מטלה לבית</h3>
+                <ol>
+                    ${homework.map(task => `<li>${task}</li>`).join('')}
+                </ol>
+            `;
+            return div;
+        }
+
+        // Mark lesson as complete
+        function markComplete() {
+            if (!completedLessons.includes(currentLesson)) {
+                completedLessons.push(currentLesson);
+                saveProgress();
+                loadLesson(currentLesson);
+            }
+        }
+
+        // Navigation
+        function nextLesson() {
+            if (currentLesson < 25) {
+                loadLesson(currentLesson + 1);
+            }
+        }
+
+        function prevLesson() {
+            if (currentLesson > 1) {
+                loadLesson(currentLesson - 1);
+            }
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            sidebarVisible = !sidebarVisible;
+            const sidebar = document.getElementById('sidebar');
+            const toggleText = document.getElementById('toggle-text');
+            
+            if (sidebarVisible) {
+                sidebar.classList.remove('hidden');
+                toggleText.textContent = '← הסתר תפריט';
+            } else {
+                sidebar.classList.add('hidden');
+                toggleText.textContent = '→ הצג תפריט';
+            }
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>

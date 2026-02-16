@@ -1,0 +1,36 @@
+{
+  "name": "קורס Flutter + Firebase - מערכת למידה אינטראקטיבית",
+  "short_name": "קורס Flutter",
+  "description": "קורס מלא ומקיף ללמידת Flutter ו-Firebase מאפס ועד פרסום אפליקציה",
+  "start_url": "/קורס_Flutter_מלא.html",
+  "display": "standalone",
+  "background_color": "#2563eb",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "he",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot1.png",
+      "sizes": "540x720",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["education", "productivity"],
+  "prefer_related_applications": false
+}
